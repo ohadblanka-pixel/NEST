@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  match /households/{id} {
+   function member(){return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email in ['FIRST_EMAIL','SECOND_EMAIL'] && id == 'our-home';}
+   function valid(){return request.resource.data.keys().hasOnly(['state','revision','updatedAt']) && request.resource.data.state is map && request.resource.data.revision is int && request.resource.data.updatedAt == request.time;}
+   allow read: if member();
+   allow create: if member() && valid() && request.resource.data.revision == 0;
+   allow update: if member() && valid() && request.resource.data.revision == resource.data.revision + 1;
+   allow delete: if false;
+  }
+ }
+}
