@@ -1,0 +1,3 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {summarize}=require('./summary');
+test('month, forecast, overdue, open orders',()=>{const r=summarize({budget:1000,items:{money:[{kind:'הוצאה',amount:100,date:'2026-12-02'},{kind:'הוצאה',amount:900,date:'2026-11-01'}],tasks:[{title:'a',date:'2026-12-01'},{title:'b',date:'2026-12-20'}],orders:[{status:'התקבל'},{status:'נשלח'}]}},new Date('2026-12-02T10:00:00Z'));assert.equal(r.spent,100);assert.equal(r.remaining,900);assert.equal(r.forecast,1550);assert.equal(r.tasks.length,1);assert.equal(r.tasks[0].overdue,true);assert.equal(r.openOrders,1);});
+test('empty state',()=>assert.equal(summarize({}).spent,0));
